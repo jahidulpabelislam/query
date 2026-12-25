@@ -138,6 +138,42 @@ final class WhereClauseTest extends BaseTestCase {
         $this->assertSame(["column" => 7], $builder->getParams());
     }
 
+    public function testConditionFromAnotherBuilder(): void {
+        $database = $this->createDatabase();
+        $database->expects($this->once())
+            ->method("selectAll")
+            ->with(
+                "SELECT *\nFROM users\nWHERE (name = :name AND status = :status);",
+                ["name" => "Test", "status" => 1]
+            )
+            ->willReturn([]);
+
+        $condition = (new Builder($database, "users"))->newAndCondition()
+            ->where("name", "=", "Test")
+            ->where("status", "=", 1);
+
+        (new Builder($database, "users"))->where($condition)->select();
+    }
+
+    public function testNestedConditionFromAnotherBuilder(): void {
+        $database = $this->createDatabase();
+        $condition = (new Builder($database, "users"))->newOrCondition()
+            ->where("role", "=", "admin")
+            ->where("status", "=", "active");
+
+        $builder = new Builder($database, "users");
+        $nested = $builder->newAndCondition()
+            ->where("age", ">", 18)
+            ->where($condition);
+        $builder->where($nested);
+
+        $this->assertSame(
+            "SELECT *\nFROM users\nWHERE (age > :age AND (role = :role OR status = :status));",
+            $builder->getSelectQuery()
+        );
+        $this->assertSame(["age" => 18, "role" => "admin", "status" => "active"], $builder->getParams());
+    }
+
     #[AllowMockObjectsWithoutExpectations]
     public function testOperators(): void {
         // Single value array should use = instead of IN
