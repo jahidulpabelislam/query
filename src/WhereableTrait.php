@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JPI\Database\Query;
 
+use JPI\Database\Query\Clause\Where\Condition;
 use Stringable;
 
 /**
@@ -21,6 +22,9 @@ trait WhereableTrait {
         Builder|Stringable|string|int|float|array|null $valueOrPlaceholder = null
     ): static {
         if ($operator === null && $valueOrPlaceholder === null) {
+            if ($columnOrExpression instanceof Condition) {
+                $this->params($columnOrExpression->getParams());
+            }
             $this[] = $columnOrExpression;
             return $this;
         }
