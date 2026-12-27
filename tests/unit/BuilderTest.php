@@ -50,8 +50,7 @@ final class BuilderTest extends BaseTestCase {
 
         // Just select all
         $this->assertSameIgnoringNewlines(
-            "SELECT *
-FROM table_one;",
+            "SELECT * FROM table_one;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -59,8 +58,7 @@ FROM table_one;",
         // Changing table
         $builder->table("users");
         $this->assertSameIgnoringNewlines(
-            "SELECT *
-FROM users;",
+            "SELECT * FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -68,8 +66,7 @@ FROM users;",
         // Single column
         $builder->column("email");
         $this->assertSameIgnoringNewlines(
-            "SELECT email
-FROM users;",
+            "SELECT email FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -77,8 +74,7 @@ FROM users;",
         // + another column with an alias
         $builder->column("first_name", "name");
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name
-FROM users;",
+            "SELECT email,first_name as name FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -86,9 +82,7 @@ FROM users;",
         // + single where clause
         $builder->where("status", "=", "active");
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name
-FROM users
-WHERE status = :status;",
+            "SELECT email,first_name as name FROM users WHERE status = :status;",
             $builder->getSelectQuery()
         );
         $this->assertSame(["status" => "active"], $builder->getParams());
@@ -96,9 +90,7 @@ WHERE status = :status;",
         // + another where clause
         $builder->where("age", ">", 18);
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name
-FROM users
-WHERE status = :status AND age > :age;",
+            "SELECT email,first_name as name FROM users WHERE status = :status AND age > :age;",
             $builder->getSelectQuery()
         );
         $this->assertSame(
@@ -135,9 +127,7 @@ WHERE status = :status AND age > :age AND (role = :role OR type = :type);",
         $builder = $this->createBuilder();
         $builder->orderBy("created_at");
         $this->assertSameIgnoringNewlines(
-            "SELECT *
-FROM users
-ORDER BY created_at ASC;",
+            "SELECT * FROM users ORDER BY created_at ASC;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -156,9 +146,7 @@ ORDER BY created_at ASC, last_name DESC;",
         $builder = $this->createBuilder();
         $builder->limit(5);
         $this->assertSameIgnoringNewlines(
-            "SELECT *
-FROM users
-LIMIT 5;",
+            "SELECT * FROM users LIMIT 5;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -166,9 +154,7 @@ LIMIT 5;",
         // Limit + page
         $builder->limit(5, 2);
         $this->assertSameIgnoringNewlines(
-            "SELECT *
-FROM users
-LIMIT 5 OFFSET 5;",
+            "SELECT * FROM users LIMIT 5 OFFSET 5;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());

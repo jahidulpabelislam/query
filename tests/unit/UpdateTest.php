@@ -21,8 +21,7 @@ final class UpdateTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("UPDATE users
-SET name = :name,email = :email,age = :age;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET name = :name,email = :email,age = :age;"),
                 $this->equalTo([
                     "name" => "John Doe",
                     "email" => "john@example.com",
@@ -45,9 +44,7 @@ SET name = :name,email = :email,age = :age;"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("UPDATE users
-SET name = :name
-WHERE id = :id;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET name = :name WHERE id = :id;"),
                 $this->equalTo([
                     "name" => "Jane Doe",
                     "id" => 123,
@@ -92,9 +89,7 @@ ORDER BY created_at DESC;"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("UPDATE users
-SET status = :status
-LIMIT 10;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET status = :status LIMIT 10;"),
                 $this->equalTo([
                     "status" => "active",
                 ])
