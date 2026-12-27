@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace JPI\Database\Query\Tests\Unit;
 
+use InvalidArgumentException;
 use JPI\Database\Query\Builder;
 use JPI\Database\Query\Clause\Where;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \JPI\Database\Query\Clause\Where
@@ -273,6 +275,56 @@ final class WhereClauseTest extends BaseTestCase {
 
         $where->param("value", "test_value");
         $this->assertSame(["value" => "test_value"], $builder->getParams());
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    public function testArrayWithoutOperator(): void {
+        $where = new Where($this->createPartialMock(Builder::class, []));
+        $where->where("column", null, [1, 2]);
+        $this->assertSame("WHERE column IN (:column_1, :column_2)", (string)$where);
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    public function testOperatorCaseAndSpaces(): void {
+        $where = new Where($this->createPartialMock(Builder::class, []));
+        $where->where("id", "in", [1, 2]);
+        $where->where("role", "not  in ", ["admin"]);
+        $where->where("age", " between", [18, 65]);
+        $this->assertSame("WHERE id in (:id_1, :id_2) AND role <> :role AND age BETWEEN :age_1 AND :age_2", (string)$where);
+    }
+
+    public static function invalidValueProvider(): array {
+        $empty = "Array passed to where() cannot be empty.";
+        $otherOperator = "Array passed to where() can only be used with IN, NOT IN or BETWEEN.";
+        $in = "Value passed to where() must be an array or a Builder for IN and NOT IN.";
+        $between = "Value passed to where() must be an array of 2 values for BETWEEN.";
+
+        return [
+            ["IN", [], $empty],
+            ["NOT IN", [], $empty],
+            [null, [], $empty],
+            ["=", [1], $otherOperator],
+            ["!=", [1], $otherOperator],
+            [">", [1, 2], $otherOperator],
+            ["0", [1], $otherOperator],
+            ["IN", 1, $in],
+            ["NOT IN", ":values", $in],
+            ["IN", null, $in],
+            ["BETWEEN", [], $between],
+            ["BETWEEN", [18], $between],
+            ["BETWEEN", [18, 40, 65], $between],
+            ["BETWEEN", [0 => 18, 2 => 65], $between],
+            ["BETWEEN", "18 AND 65", $between],
+        ];
+    }
+
+    #[AllowMockObjectsWithoutExpectations]
+    #[DataProvider("invalidValueProvider")]
+    public function testInvalidValue(?string $operator, mixed $value, string $message): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+
+        (new Where($this->createPartialMock(Builder::class, [])))->where("column", $operator, $value);
     }
 
     #[AllowMockObjectsWithoutExpectations]
