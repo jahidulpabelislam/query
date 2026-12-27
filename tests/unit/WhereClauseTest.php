@@ -155,6 +155,7 @@ final class WhereClauseTest extends BaseTestCase {
         (new Builder($database, "users"))->where($condition)->select();
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testNestedConditionFromAnotherBuilder(): void {
         $database = $this->createDatabase();
         $condition = (new Builder($database, "users"))->newOrCondition()
