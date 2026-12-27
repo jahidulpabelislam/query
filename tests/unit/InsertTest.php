@@ -21,7 +21,9 @@ final class InsertTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("INSERT INTO users (name,email) VALUES (:name__row1,:email__row1);"),
+                $this->equalToIgnoringNewlines("INSERT INTO users
+(name,email)
+VALUES (:name__row1,:email__row1);"),
                 $this->equalTo([
                     "name__row1" => "John Doe",
                     "email__row1" => "john@example.com",
@@ -49,7 +51,9 @@ final class InsertTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("INSERT INTO users (name,email,age) VALUES (:name__row1,:email__row1,:age__row1);"),
+                $this->equalToIgnoringNewlines("INSERT INTO users
+(name,email,age)
+VALUES (:name__row1,:email__row1,:age__row1);"),
                 $this->equalTo([
                     "name__row1" => "John Doe",
                     "email__row1" => "john@example.com",
@@ -79,7 +83,9 @@ final class InsertTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("INSERT INTO users (name,email) VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
+                $this->equalToIgnoringNewlines("INSERT INTO users
+(name,email)
+VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
                 $this->equalTo([
                     "name__row1" => "John Doe",
                     "email__row1" => "john@example.com",
@@ -110,7 +116,9 @@ final class InsertTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalToIgnoringNewlines("INSERT INTO users (name,email) VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
+                $this->equalToIgnoringNewlines("INSERT INTO users
+(name,email)
+VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
                 $this->equalTo([
                     "name__row1" => "John Doe",
                     "email__row1" => "john@example.com",

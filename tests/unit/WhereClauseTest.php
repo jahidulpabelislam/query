@@ -143,7 +143,9 @@ final class WhereClauseTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("selectAll")
             ->with(
-                $this->equalToIgnoringNewlines("SELECT * FROM users WHERE (name = :name AND status = :status);"),
+                $this->equalToIgnoringNewlines("SELECT *
+FROM users
+WHERE (name = :name AND status = :status);"),
                 ["name" => "Test", "status" => 1]
             )
             ->willReturn([]);
@@ -169,7 +171,9 @@ final class WhereClauseTest extends BaseTestCase {
         $builder->where($nested);
 
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users WHERE (age > :age AND (role = :role OR status = :status));",
+            "SELECT *
+FROM users
+WHERE (age > :age AND (role = :role OR status = :status));",
             $builder->getSelectQuery()
         );
         $this->assertSame(["age" => 18, "role" => "admin", "status" => "active"], $builder->getParams());
@@ -287,7 +291,9 @@ final class WhereClauseTest extends BaseTestCase {
         $where = new Where($builder);
         $where->where("id", "IN", $subQuery);
 
-        $expected = "WHERE id IN (SELECT customer_id FROM orders WHERE status = :status)";
+        $expected = "WHERE id IN (SELECT customer_id
+FROM orders
+WHERE status = :status)";
         $this->assertSameIgnoringNewlines($expected, (string)$where);
         $this->assertSame(
             [
@@ -313,7 +319,9 @@ final class WhereClauseTest extends BaseTestCase {
         $where->where("id", "IN", $subQuery1);
         $where->where("id", "NOT IN", $subQuery2);
 
-        $expected = "WHERE id IN (SELECT user_id FROM premium_users) AND id NOT IN (SELECT user_id FROM banned_users)";
+        $expected = "WHERE id IN (SELECT user_id
+FROM premium_users) AND id NOT IN (SELECT user_id
+FROM banned_users)";
         $this->assertSameIgnoringNewlines($expected, (string)$where);
         $this->assertEmpty($builder->getParams());
     }

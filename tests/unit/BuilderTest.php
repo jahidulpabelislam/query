@@ -50,7 +50,8 @@ final class BuilderTest extends BaseTestCase {
 
         // Just select all
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM table_one;",
+            "SELECT *
+FROM table_one;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -58,7 +59,8 @@ final class BuilderTest extends BaseTestCase {
         // Changing table
         $builder->table("users");
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users;",
+            "SELECT *
+FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -66,7 +68,8 @@ final class BuilderTest extends BaseTestCase {
         // Single column
         $builder->column("email");
         $this->assertSameIgnoringNewlines(
-            "SELECT email FROM users;",
+            "SELECT email
+FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -74,7 +77,8 @@ final class BuilderTest extends BaseTestCase {
         // + another column with an alias
         $builder->column("first_name", "name");
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name FROM users;",
+            "SELECT email,first_name as name
+FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -82,7 +86,9 @@ final class BuilderTest extends BaseTestCase {
         // + single where clause
         $builder->where("status", "=", "active");
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name FROM users WHERE status = :status;",
+            "SELECT email,first_name as name
+FROM users
+WHERE status = :status;",
             $builder->getSelectQuery()
         );
         $this->assertSame(["status" => "active"], $builder->getParams());
@@ -90,7 +96,9 @@ final class BuilderTest extends BaseTestCase {
         // + another where clause
         $builder->where("age", ">", 18);
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name FROM users WHERE status = :status AND age > :age;",
+            "SELECT email,first_name as name
+FROM users
+WHERE status = :status AND age > :age;",
             $builder->getSelectQuery()
         );
         $this->assertSame(
@@ -108,7 +116,9 @@ final class BuilderTest extends BaseTestCase {
                 ->where("type", "=", "premium")
         );
         $this->assertSameIgnoringNewlines(
-            "SELECT email,first_name as name FROM users WHERE status = :status AND age > :age AND (role = :role OR type = :type);",
+            "SELECT email,first_name as name
+FROM users
+WHERE status = :status AND age > :age AND (role = :role OR type = :type);",
             $builder->getSelectQuery()
         );
         $this->assertSame(
@@ -125,7 +135,9 @@ final class BuilderTest extends BaseTestCase {
         $builder = $this->createBuilder();
         $builder->orderBy("created_at");
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users ORDER BY created_at ASC;",
+            "SELECT *
+FROM users
+ORDER BY created_at ASC;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -133,7 +145,9 @@ final class BuilderTest extends BaseTestCase {
         // + another order by
         $builder->orderBy("last_name", false);
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users ORDER BY created_at ASC, last_name DESC;",
+            "SELECT *
+FROM users
+ORDER BY created_at ASC, last_name DESC;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -142,7 +156,9 @@ final class BuilderTest extends BaseTestCase {
         $builder = $this->createBuilder();
         $builder->limit(5);
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users LIMIT 5;",
+            "SELECT *
+FROM users
+LIMIT 5;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -150,7 +166,9 @@ final class BuilderTest extends BaseTestCase {
         // Limit + page
         $builder->limit(5, 2);
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users LIMIT 5 OFFSET 5;",
+            "SELECT *
+FROM users
+LIMIT 5 OFFSET 5;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -159,7 +177,9 @@ final class BuilderTest extends BaseTestCase {
         $builder = $this->createBuilder();
         $builder->join("orders", "users.id = orders.user_id");
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id;",
+            "SELECT *
+FROM users
+INNER JOIN orders ON users.id = orders.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -172,7 +192,9 @@ final class BuilderTest extends BaseTestCase {
                 ->on("orders.status = 'completed'")
         );
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id AND orders.status = 'completed';",
+            "SELECT *
+FROM users
+INNER JOIN orders ON users.id = orders.user_id AND orders.status = 'completed';",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -181,7 +203,9 @@ final class BuilderTest extends BaseTestCase {
         $builder = $this->createBuilder();
         $builder->rightJoin("orders", "users.id = orders.user_id");
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users RIGHT JOIN orders ON users.id = orders.user_id;",
+            "SELECT *
+FROM users
+RIGHT JOIN orders ON users.id = orders.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -190,7 +214,9 @@ final class BuilderTest extends BaseTestCase {
         $builder = $this->createBuilder();
         $builder->leftJoin("orders", "users.id = orders.user_id");
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users LEFT JOIN orders ON users.id = orders.user_id;",
+            "SELECT *
+FROM users
+LEFT JOIN orders ON users.id = orders.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -200,7 +226,10 @@ final class BuilderTest extends BaseTestCase {
         $builder->join("orders", "users.id = orders.user_id");
         $builder->leftJoin("profiles", "users.id = profiles.user_id");
         $this->assertSameIgnoringNewlines(
-            "SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id LEFT JOIN profiles ON users.id = profiles.user_id;",
+            "SELECT *
+FROM users
+INNER JOIN orders ON users.id = orders.user_id
+LEFT JOIN profiles ON users.id = profiles.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
