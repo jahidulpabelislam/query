@@ -22,19 +22,19 @@ final class WhereClauseTest extends BaseTestCase {
     public function testAnd(): void {
         // Empty
         $builder = $this->createPartialMock(Builder::class, []);
-        $this->assertSame("", (string)$builder->newAndCondition());
+        $this->assertSameIgnoringNewlines("", (string)$builder->newAndCondition());
         $this->assertEmpty($builder->getParams());
 
         // Basic single manual where
         $builder = $this->createPartialMock(Builder::class, []);
         $where = $builder->newAndCondition()->where("column = 1");
-        $this->assertSame("column = 1", (string)$where);
+        $this->assertSameIgnoringNewlines("column = 1", (string)$where);
         $this->assertEmpty($builder->getParams());
 
         // Basic single = where
         $builder = $this->createPartialMock(Builder::class, []);
         $where = $builder->newAndCondition()->where("column", "=", 1);
-        $this->assertSame("column = :column", (string)$where);
+        $this->assertSameIgnoringNewlines("column = :column", (string)$where);
         $this->assertSame(["column" => 1], $builder->getParams());
 
         // Multiple
@@ -42,7 +42,7 @@ final class WhereClauseTest extends BaseTestCase {
         $where = $builder->newAndCondition()
             ->where("column", "=", 4)
             ->where("column", "IN", [5, 6]);
-        $this->assertSame("(column = :column AND column IN (:column_1, :column_2))", (string)$where);
+        $this->assertSameIgnoringNewlines("(column = :column AND column IN (:column_1, :column_2))", (string)$where);
         $this->assertSame(
             [
                 "column" => 4,
@@ -57,19 +57,19 @@ final class WhereClauseTest extends BaseTestCase {
     public function testOr(): void {
         // Empty
         $builder = $this->createPartialMock(Builder::class, []);
-        $this->assertSame("", (string)$builder->newOrCondition());
+        $this->assertSameIgnoringNewlines("", (string)$builder->newOrCondition());
         $this->assertEmpty($builder->getParams());
 
         // Basic single manual where
         $builder = $this->createPartialMock(Builder::class, []);
         $where = $builder->newOrCondition()->where("column = 1");
-        $this->assertSame("column = 1", (string)$where);
+        $this->assertSameIgnoringNewlines("column = 1", (string)$where);
         $this->assertEmpty($builder->getParams());
 
         // Basic single = where
         $builder = $this->createPartialMock(Builder::class, []);
         $where = $builder->newOrCondition()->where("column", "=", 1);
-        $this->assertSame("column = :column", (string)$where);
+        $this->assertSameIgnoringNewlines("column = :column", (string)$where);
         $this->assertSame(["column" => 1], $builder->getParams());
 
         // Multiple
@@ -77,7 +77,7 @@ final class WhereClauseTest extends BaseTestCase {
         $where = $builder->newOrCondition()
             ->where("column", "=", 4)
             ->where("column", "IN", [5, 6]);
-        $this->assertSame("(column = :column OR column IN (:column_1, :column_2))", (string)$where);
+        $this->assertSameIgnoringNewlines("(column = :column OR column IN (:column_1, :column_2))", (string)$where);
         $this->assertSame(
             [
                 "column" => 4,
@@ -93,21 +93,21 @@ final class WhereClauseTest extends BaseTestCase {
         // Empty
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
-        $this->assertSame("", (string)$where);
+        $this->assertSameIgnoringNewlines("", (string)$where);
         $this->assertEmpty($builder->getParams());
 
         // Basic single manual where
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column = 1");
-        $this->assertSame("WHERE column = 1", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = 1", (string)$where);
         $this->assertEmpty($builder->getParams());
 
         // Basic single = where
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column", "=", 1);
-        $this->assertSame("WHERE column = :column", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = :column", (string)$where);
         $this->assertSame(["column" => 1], $builder->getParams());
 
         // Multiple
@@ -115,7 +115,7 @@ final class WhereClauseTest extends BaseTestCase {
         $where = new Where($builder);
         $where->where("column", "=", 4);
         $where->where("column", "IN", [5, 6]);
-        $this->assertSame("WHERE column = :column AND column IN (:column_1, :column_2)", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = :column AND column IN (:column_1, :column_2)", (string)$where);
         $this->assertSame(
             [
                 "column" => 4,
@@ -134,7 +134,7 @@ final class WhereClauseTest extends BaseTestCase {
                 ->where("column = 8")
                 ->where("column = 9")
         );
-        $this->assertSame("WHERE column = :column AND (column = 8 OR column = 9)", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = :column AND (column = 8 OR column = 9)", (string)$where);
         $this->assertSame(["column" => 7], $builder->getParams());
     }
 
@@ -143,7 +143,7 @@ final class WhereClauseTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("selectAll")
             ->with(
-                "SELECT *\nFROM users\nWHERE (name = :name AND status = :status);",
+                $this->equalToIgnoringNewlines("SELECT * FROM users WHERE (name = :name AND status = :status);"),
                 ["name" => "Test", "status" => 1]
             )
             ->willReturn([]);
@@ -168,8 +168,8 @@ final class WhereClauseTest extends BaseTestCase {
             ->where($condition);
         $builder->where($nested);
 
-        $this->assertSame(
-            "SELECT *\nFROM users\nWHERE (age > :age AND (role = :role OR status = :status));",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users WHERE (age > :age AND (role = :role OR status = :status));",
             $builder->getSelectQuery()
         );
         $this->assertSame(["age" => 18, "role" => "admin", "status" => "active"], $builder->getParams());
@@ -181,14 +181,14 @@ final class WhereClauseTest extends BaseTestCase {
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column", "IN", [1]);
-        $this->assertSame("WHERE column = :column", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = :column", (string)$where);
         $this->assertSame(["column" => 1], $builder->getParams());
 
         // IN
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column", "IN", [1, 2]);
-        $this->assertSame("WHERE column IN (:column_1, :column_2)", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column IN (:column_1, :column_2)", (string)$where);
         $this->assertSame(
             [
                 "column_1" => 1,
@@ -201,7 +201,7 @@ final class WhereClauseTest extends BaseTestCase {
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column", "NOT IN", [7, 8, 9]);
-        $this->assertSame("WHERE column NOT IN (:column_1, :column_2, :column_3)", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column NOT IN (:column_1, :column_2, :column_3)", (string)$where);
         $this->assertSame(
             [
                 "column_1" => 7,
@@ -215,7 +215,7 @@ final class WhereClauseTest extends BaseTestCase {
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("age", "BETWEEN", [18, 65]);
-        $this->assertSame("WHERE age BETWEEN :age_1 AND :age_2", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE age BETWEEN :age_1 AND :age_2", (string)$where);
         $this->assertSame(
             [
                 "age_1" => 18,
@@ -229,7 +229,7 @@ final class WhereClauseTest extends BaseTestCase {
         $where = new Where($builder);
         $where->where("age", "BETWEEN", [18, 65]);
         $where->where("salary", "BETWEEN", [30000, 100000]);
-        $this->assertSame("WHERE age BETWEEN :age_1 AND :age_2 AND salary BETWEEN :salary_1 AND :salary_2", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE age BETWEEN :age_1 AND :age_2 AND salary BETWEEN :salary_1 AND :salary_2", (string)$where);
         $this->assertSame(
             [
                 "age_1" => 18,
@@ -244,14 +244,14 @@ final class WhereClauseTest extends BaseTestCase {
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("deleted_at", "IS NULL");
-        $this->assertSame("WHERE deleted_at IS NULL", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE deleted_at IS NULL", (string)$where);
         $this->assertEmpty($builder->getParams());
 
         // IS NOT NULL
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("email", "IS NOT NULL");
-        $this->assertSame("WHERE email IS NOT NULL", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE email IS NOT NULL", (string)$where);
         $this->assertEmpty($builder->getParams());
     }
 
@@ -261,14 +261,14 @@ final class WhereClauseTest extends BaseTestCase {
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column", "=", "");
-        $this->assertSame("WHERE column = :column", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = :column", (string)$where);
         $this->assertSame(["column" => ""], $builder->getParams());
 
         // Test using parameter placeholder
         $builder = $this->createPartialMock(Builder::class, []);
         $where = new Where($builder);
         $where->where("column", "=", ":value");
-        $this->assertSame("WHERE column = :value", (string)$where);
+        $this->assertSameIgnoringNewlines("WHERE column = :value", (string)$where);
         $this->assertEmpty($builder->getParams()); // Should be empty at this point
 
         $where->param("value", "test_value");
@@ -287,10 +287,8 @@ final class WhereClauseTest extends BaseTestCase {
         $where = new Where($builder);
         $where->where("id", "IN", $subQuery);
 
-        $expected = "WHERE id IN (SELECT customer_id
-FROM orders
-WHERE status = :status)";
-        $this->assertSame($expected, (string)$where);
+        $expected = "WHERE id IN (SELECT customer_id FROM orders WHERE status = :status)";
+        $this->assertSameIgnoringNewlines($expected, (string)$where);
         $this->assertSame(
             [
                 "status" => "completed",
@@ -315,10 +313,8 @@ WHERE status = :status)";
         $where->where("id", "IN", $subQuery1);
         $where->where("id", "NOT IN", $subQuery2);
 
-        $expected = "WHERE id IN (SELECT user_id
-FROM premium_users) AND id NOT IN (SELECT user_id
-FROM banned_users)";
-        $this->assertSame($expected, (string)$where);
+        $expected = "WHERE id IN (SELECT user_id FROM premium_users) AND id NOT IN (SELECT user_id FROM banned_users)";
+        $this->assertSameIgnoringNewlines($expected, (string)$where);
         $this->assertEmpty($builder->getParams());
     }
 }

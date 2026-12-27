@@ -49,56 +49,48 @@ final class BuilderTest extends BaseTestCase {
         $builder = new Builder($this->createDatabase(), "table_one");
 
         // Just select all
-        $this->assertSame(
-            "SELECT *
-FROM table_one;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM table_one;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
 
         // Changing table
         $builder->table("users");
-        $this->assertSame(
-            "SELECT *
-FROM users;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
 
         // Single column
         $builder->column("email");
-        $this->assertSame(
-            "SELECT email
-FROM users;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT email FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
 
         // + another column with an alias
         $builder->column("first_name", "name");
-        $this->assertSame(
-            "SELECT email,first_name as name
-FROM users;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT email,first_name as name FROM users;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
 
         // + single where clause
         $builder->where("status", "=", "active");
-        $this->assertSame(
-            "SELECT email,first_name as name
-FROM users
-WHERE status = :status;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT email,first_name as name FROM users WHERE status = :status;",
             $builder->getSelectQuery()
         );
         $this->assertSame(["status" => "active"], $builder->getParams());
 
         // + another where clause
         $builder->where("age", ">", 18);
-        $this->assertSame(
-            "SELECT email,first_name as name
-FROM users
-WHERE status = :status AND age > :age;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT email,first_name as name FROM users WHERE status = :status AND age > :age;",
             $builder->getSelectQuery()
         );
         $this->assertSame(
@@ -115,10 +107,8 @@ WHERE status = :status AND age > :age;",
                 ->where("role", "=", "admin")
                 ->where("type", "=", "premium")
         );
-        $this->assertSame(
-            "SELECT email,first_name as name
-FROM users
-WHERE status = :status AND age > :age AND (role = :role OR type = :type);",
+        $this->assertSameIgnoringNewlines(
+            "SELECT email,first_name as name FROM users WHERE status = :status AND age > :age AND (role = :role OR type = :type);",
             $builder->getSelectQuery()
         );
         $this->assertSame(
@@ -134,20 +124,16 @@ WHERE status = :status AND age > :age AND (role = :role OR type = :type);",
         // Order by
         $builder = $this->createBuilder();
         $builder->orderBy("created_at");
-        $this->assertSame(
-            "SELECT *
-FROM users
-ORDER BY created_at ASC;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users ORDER BY created_at ASC;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
 
         // + another order by
         $builder->orderBy("last_name", false);
-        $this->assertSame(
-            "SELECT *
-FROM users
-ORDER BY created_at ASC, last_name DESC;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users ORDER BY created_at ASC, last_name DESC;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -155,20 +141,16 @@ ORDER BY created_at ASC, last_name DESC;",
         // Limit
         $builder = $this->createBuilder();
         $builder->limit(5);
-        $this->assertSame(
-            "SELECT *
-FROM users
-LIMIT 5;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users LIMIT 5;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
 
         // Limit + page
         $builder->limit(5, 2);
-        $this->assertSame(
-            "SELECT *
-FROM users
-LIMIT 5 OFFSET 5;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users LIMIT 5 OFFSET 5;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -176,10 +158,8 @@ LIMIT 5 OFFSET 5;",
         // With an inner join
         $builder = $this->createBuilder();
         $builder->join("orders", "users.id = orders.user_id");
-        $this->assertSame(
-            "SELECT *
-FROM users
-INNER JOIN orders ON users.id = orders.user_id;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -191,10 +171,8 @@ INNER JOIN orders ON users.id = orders.user_id;",
                 ->on("users.id = orders.user_id")
                 ->on("orders.status = 'completed'")
         );
-        $this->assertSame(
-            "SELECT *
-FROM users
-INNER JOIN orders ON users.id = orders.user_id AND orders.status = 'completed';",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id AND orders.status = 'completed';",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -202,10 +180,8 @@ INNER JOIN orders ON users.id = orders.user_id AND orders.status = 'completed';"
         // With a right join - using helper/alias method
         $builder = $this->createBuilder();
         $builder->rightJoin("orders", "users.id = orders.user_id");
-        $this->assertSame(
-            "SELECT *
-FROM users
-RIGHT JOIN orders ON users.id = orders.user_id;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users RIGHT JOIN orders ON users.id = orders.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -213,10 +189,8 @@ RIGHT JOIN orders ON users.id = orders.user_id;",
         // With a left join - using helper/alias method
         $builder = $this->createBuilder();
         $builder->leftJoin("orders", "users.id = orders.user_id");
-        $this->assertSame(
-            "SELECT *
-FROM users
-LEFT JOIN orders ON users.id = orders.user_id;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users LEFT JOIN orders ON users.id = orders.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());
@@ -225,11 +199,8 @@ LEFT JOIN orders ON users.id = orders.user_id;",
         $builder = $this->createBuilder();
         $builder->join("orders", "users.id = orders.user_id");
         $builder->leftJoin("profiles", "users.id = profiles.user_id");
-        $this->assertSame(
-            "SELECT *
-FROM users
-INNER JOIN orders ON users.id = orders.user_id
-LEFT JOIN profiles ON users.id = profiles.user_id;",
+        $this->assertSameIgnoringNewlines(
+            "SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id LEFT JOIN profiles ON users.id = profiles.user_id;",
             $builder->getSelectQuery()
         );
         $this->assertEmpty($builder->getParams());

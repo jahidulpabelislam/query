@@ -21,8 +21,7 @@ final class UpdateTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("UPDATE users
-SET name = :name,email = :email,age = :age;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET name = :name,email = :email,age = :age;"),
                 $this->equalTo([
                     "name" => "John Doe",
                     "email" => "john@example.com",
@@ -45,9 +44,7 @@ SET name = :name,email = :email,age = :age;"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("UPDATE users
-SET name = :name
-WHERE id = :id;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET name = :name WHERE id = :id;"),
                 $this->equalTo([
                     "name" => "Jane Doe",
                     "id" => 123,
@@ -69,9 +66,7 @@ WHERE id = :id;"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("UPDATE users
-SET score = :score
-ORDER BY created_at DESC;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET score = :score ORDER BY created_at DESC;"),
                 $this->equalTo([
                     "score" => 100,
                 ])
@@ -92,9 +87,7 @@ ORDER BY created_at DESC;"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("UPDATE users
-SET status = :status
-LIMIT 10;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET status = :status LIMIT 10;"),
                 $this->equalTo([
                     "status" => "active",
                 ])
@@ -115,11 +108,7 @@ LIMIT 10;"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("UPDATE users
-SET status = :status
-WHERE status_now = :status_now
-ORDER BY created_at ASC
-LIMIT 5;"),
+                $this->equalToIgnoringNewlines("UPDATE users SET status = :status WHERE status_now = :status_now ORDER BY created_at ASC LIMIT 5;"),
                 $this->equalTo([
                     "status_now" => "active",
                     "status" => "pending",

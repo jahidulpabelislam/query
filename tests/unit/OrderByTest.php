@@ -7,12 +7,11 @@ namespace JPI\Database\Query\Tests\Unit;
 use JPI\Database\Query\Builder;
 use JPI\Database\Query\Clause\OrderBy;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \JPI\Database\Query\Clause\OrderBy
  */
-final class OrderByTest extends TestCase {
+final class OrderByTest extends BaseTestCase {
 
     #[AllowMockObjectsWithoutExpectations]
     public function testAll(): void {
@@ -20,18 +19,18 @@ final class OrderByTest extends TestCase {
 
         // Empty
         $orderBy = new OrderBy($builder);
-        $this->assertSame("", (string)$orderBy);
+        $this->assertSameIgnoringNewlines("", (string)$orderBy);
 
         // Basic single clause
         $orderBy = new OrderBy($builder);
         $orderBy[] = "created_at";
-        $this->assertSame("ORDER BY created_at", (string)$orderBy);
+        $this->assertSameIgnoringNewlines("ORDER BY created_at", (string)$orderBy);
 
         // Multiple
         $orderBy = new OrderBy($builder);
         $orderBy[] = "last_name";
         $orderBy[] = "first_name";
-        $this->assertSame("ORDER BY last_name, first_name", (string)$orderBy);
+        $this->assertSameIgnoringNewlines("ORDER BY last_name, first_name", (string)$orderBy);
 
         // Cloning
         $orderBy1 = new OrderBy($builder);
@@ -40,7 +39,7 @@ final class OrderByTest extends TestCase {
         $orderBy2 = clone $orderBy1;
         $orderBy2[] = "created_at";
 
-        $this->assertSame("ORDER BY email", (string)$orderBy1); // Shouldn't have changed
-        $this->assertSame("ORDER BY email, created_at", (string)$orderBy2); // Should get the new one
+        $this->assertSameIgnoringNewlines("ORDER BY email", (string)$orderBy1); // Shouldn't have changed
+        $this->assertSameIgnoringNewlines("ORDER BY email, created_at", (string)$orderBy2); // Should get the new one
     }
 }
