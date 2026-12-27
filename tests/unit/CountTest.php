@@ -22,9 +22,7 @@ final class CountTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("selectFirst")
             ->with(
-                $this->equalTo("SELECT COUNT(*) as count
-FROM users
-LIMIT 1;"),
+                $this->equalToIgnoringNewlines("SELECT COUNT(*) as count FROM users LIMIT 1;"),
                 $this->equalTo([])
             )
             ->willReturn(["count" => 1])
@@ -39,9 +37,7 @@ LIMIT 1;"),
         $database->expects($this->once())
             ->method("selectFirst")
             ->with(
-                $this->equalTo("SELECT COUNT(id) as count
-FROM users
-LIMIT 1;"),
+                $this->equalToIgnoringNewlines("SELECT COUNT(id) as count FROM users LIMIT 1;"),
                 $this->equalTo([])
             )
             ->willReturn(["count" => 1])
@@ -56,7 +52,7 @@ LIMIT 1;"),
         $database->expects($this->once())
             ->method("selectFirst")
             ->with(
-                $this->equalTo("SELECT COUNT(*) as count
+                $this->equalToIgnoringNewlines("SELECT COUNT(*) as count
 FROM users
 WHERE status = :status
 LIMIT 1;"),

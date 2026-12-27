@@ -21,7 +21,7 @@ final class InsertTest extends BaseTestCase {
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("INSERT INTO users
+                $this->equalToIgnoringNewlines("INSERT INTO users
 (name,email)
 VALUES (:name__row1,:email__row1);"),
                 $this->equalTo([
@@ -51,7 +51,7 @@ VALUES (:name__row1,:email__row1);"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("INSERT INTO users
+                $this->equalToIgnoringNewlines("INSERT INTO users
 (name,email,age)
 VALUES (:name__row1,:email__row1,:age__row1);"),
                 $this->equalTo([
@@ -83,7 +83,7 @@ VALUES (:name__row1,:email__row1,:age__row1);"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("INSERT INTO users
+                $this->equalToIgnoringNewlines("INSERT INTO users
 (name,email)
 VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
                 $this->equalTo([
@@ -116,7 +116,7 @@ VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
         $database->expects($this->once())
             ->method("exec")
             ->with(
-                $this->equalTo("INSERT INTO users
+                $this->equalToIgnoringNewlines("INSERT INTO users
 (name,email)
 VALUES (:name__row1,:email__row1),(:name__row2,:email__row2);"),
                 $this->equalTo([
