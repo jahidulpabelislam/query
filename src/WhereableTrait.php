@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JPI\Database\Query;
 
+use InvalidArgumentException;
 use JPI\Database\Query\Clause\Where\Condition;
 use Stringable;
 
@@ -16,6 +17,9 @@ trait WhereableTrait {
 
     abstract public function params(array $params): static;
 
+    /**
+     * @throws InvalidArgumentException If value is invalid for the operator
+     */
     public function where(
         Stringable|string $columnOrExpression,
         ?string $operator = null,
@@ -29,15 +33,35 @@ trait WhereableTrait {
             return $this;
         }
 
-        if ($operator === "BETWEEN") {
+        $keyword = strtoupper(preg_replace("/\s+/", " ", trim((string)$operator)));
+
+        if ($keyword === "BETWEEN") {
+            if (!is_array($valueOrPlaceholder) || array_keys($valueOrPlaceholder) !== [0, 1]) {
+                throw new InvalidArgumentException("Value passed to where() must be an array of 2 values for BETWEEN.");
+            }
+
             $this->param("{$columnOrExpression}_1", $valueOrPlaceholder[0]);
             $this->param("{$columnOrExpression}_2", $valueOrPlaceholder[1]);
             $this[] = "$columnOrExpression BETWEEN :{$columnOrExpression}_1 AND :{$columnOrExpression}_2";
             return $this;
         }
 
+        if ($valueOrPlaceholder === []) {
+            throw new InvalidArgumentException("Array passed to where() cannot be empty.");
+        }
+
+        $isIn = in_array($keyword, ["IN", "NOT IN"], true);
+        if ($isIn && !is_array($valueOrPlaceholder) && !$valueOrPlaceholder instanceof Builder) {
+            throw new InvalidArgumentException("Value passed to where() must be an array or a Builder for IN and NOT IN.");
+        }
+
+        // An array without an operator defaults to IN
+        if ($keyword !== "" && !$isIn && is_array($valueOrPlaceholder)) {
+            throw new InvalidArgumentException("Array passed to where() can only be used with IN, NOT IN or BETWEEN.");
+        }
+
         if (is_array($valueOrPlaceholder) && count($valueOrPlaceholder) === 1) {
-            $operator = $operator === "NOT IN" ? "<>" : "=";
+            $operator = $keyword === "NOT IN" ? "<>" : "=";
             $valueOrPlaceholder = reset($valueOrPlaceholder);
         }
 
