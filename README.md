@@ -15,7 +15,7 @@ This has been kept very simple stupid (KISS), with minimal validation (PHP type 
 
 - Fluent, chainable query builder with simple, expressive syntax
 - Support for `SELECT`, `INSERT`, `UPDATE`, and `DELETE` queries
-- Support for columns, joins (`INNER`, `LEFT`, and `RIGHT`), where clauses, ordering, limiting, and paging
+- Support for columns, joins (`INNER`, `LEFT`, and `RIGHT`), where clauses, grouping, ordering, limiting, and paging
 - Returns convenient collections for `SELECT` queries
 
 ## Dependencies
@@ -148,6 +148,14 @@ $subQuery
     ->column("customer_id")
     ->where("status", "=", "completed");
 $queryBuilder->where("id", "IN", $subQuery);
+```
+
+#### `groupBy`
+
+Group the results by a column or SQL expression. Call multiple times to group by multiple expressions.
+
+```php
+$queryBuilder->column("status")->column("COUNT(*)", "total")->groupBy("status");
 ```
 
 #### `orderBy`
