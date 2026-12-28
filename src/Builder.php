@@ -251,18 +251,6 @@ class Builder implements WhereableInterface, ParamableInterface {
     }
 
     public function count(string $column = "*"): int {
-        if ($this->groupBy) {
-            $query = clone $this;
-            $query->orderBy->clear();
-            $query->limit = null;
-            $select = rtrim($query->getSelectQuery(), ";");
-            $row = $this->database->selectFirst(
-                "SELECT COUNT(*) as count FROM ($select) as grouped_query;",
-                $this->params
-            );
-            return (int)$row["count"];
-        }
-
         // Clear/reset
         $this->columns = [];
         $this->orderBy->clear();
