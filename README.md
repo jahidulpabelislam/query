@@ -159,7 +159,6 @@ $queryBuilder->column("status")->column("COUNT(*)", "total")->groupBy("status");
 ```
 
 For grouped queries, `count()` returns the number of groups (its column argument is ignored).
-As with other SQL expressions in this builder, do not pass untrusted input.
 
 #### `orderBy`
 
