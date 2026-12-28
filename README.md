@@ -158,7 +158,6 @@ Group the results by a column or SQL expression. Call multiple times to group by
 $queryBuilder->column("status")->column("COUNT(*)", "total")->groupBy("status");
 ```
 
-For grouped queries, `count()` returns the number of groups (its column argument is ignored).
 
 #### `orderBy`
 
