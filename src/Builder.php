@@ -38,6 +38,8 @@ class Builder implements WhereableInterface, ParamableInterface {
 
     protected WhereClause $where;
 
+    protected array $groupBy = [];
+
     protected OrderByClause $orderBy;
 
     protected ?int $limit = null;
@@ -104,6 +106,11 @@ class Builder implements WhereableInterface, ParamableInterface {
 
     public function orderBy(string $column, bool $ascDirection = true): static {
         $this->orderBy[] = "$column " . ($ascDirection ? "ASC" : "DESC");
+        return $this;
+    }
+
+    public function groupBy(string $column): static {
+        $this->groupBy[] = $column;
         return $this;
     }
 
@@ -179,6 +186,7 @@ class Builder implements WhereableInterface, ParamableInterface {
             "FROM $this->table",
             $joins,
             (string)$this->where,
+            $this->groupBy ? "GROUP BY " . static::arrayToString($this->groupBy, ", ") : null,
             (string)$this->orderBy,
             $this->generateLimitClause(),
         ]));
@@ -243,6 +251,18 @@ class Builder implements WhereableInterface, ParamableInterface {
     }
 
     public function count(string $column = "*"): int {
+        if ($this->groupBy) {
+            $query = clone $this;
+            $query->orderBy->clear();
+            $query->limit = null;
+            $select = rtrim($query->getSelectQuery(), ";");
+            $row = $this->database->selectFirst(
+                "SELECT COUNT(*) as count FROM ($select) as grouped_query;",
+                $this->params
+            );
+            return (int)$row["count"];
+        }
+
         // Clear/reset
         $this->columns = [];
         $this->orderBy->clear();
