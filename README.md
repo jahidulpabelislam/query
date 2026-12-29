@@ -44,7 +44,7 @@ $queryBuilder = new \JPI\Database\Query\Builder($database, $table);
 
 ### Action Methods:
 
-These are the methods to call to end with `select`, `count`, `insert`, `update` & `delete`, all are pretty self-explanatory.
+These are the methods to call to end with `select`, `count`, `min`, `max`, `sum`, `avg`, `insert`, `update` & `delete`, all are pretty self-explanatory.
 
 ### Builder methods
 
@@ -462,6 +462,21 @@ $count = $queryBuilder->count("email");
 $count = $queryBuilder->count("DISTINCT status");
 // $count = 2;
 ```
+
+#### min, max, sum, avg
+
+These aggregate actions accept a column name or SQL expression and return the value from the database, or `null` when the aggregate is NULL. The value's type depends on the database driver. Like `count`, they retain the table, joins and where clauses, but replace selected columns, ordering and pagination.
+
+```php
+// SELECT MIN(column_one) as min FROM users LIMIT 1;
+$min = $queryBuilder->min("column_one");
+
+$max = $queryBuilder->max("column_one");
+$sum = $queryBuilder->sum("column_one");
+$average = $queryBuilder->avg("column_one");
+```
+
+For multiple aggregates in one query, use `column()` with SQL expressions and `select()` instead.
 
 #### insert
 
