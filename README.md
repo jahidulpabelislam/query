@@ -44,7 +44,7 @@ $queryBuilder = new \JPI\Database\Query\Builder($database, $table);
 
 ### Action Methods:
 
-These are the methods to call to end with `select`, `count`, `min`, `max`, `sum`, `avg`, `insert`, `update` & `delete`, all are pretty self-explanatory.
+These are the methods to call to end with `select`, `count`, `insert`, `update` & `delete`, all are pretty self-explanatory.
 
 ### Builder methods
 
@@ -65,6 +65,20 @@ To select a particular column. Call this method multiple times to select multipl
 ```php
 column(string $column, string|null $alias): static
 ```
+
+#### `aggregate`, `min`, `max`, `sum`, `avg`
+
+These fluent methods add aggregate expressions to the selected columns. The default alias is the lowercase function name; pass an alias to override it. Use `aggregate()` for other SQL aggregate functions. Function names, columns and aliases are SQL expressions, not bound values, so do not pass untrusted input.
+
+```php
+// SELECT MIN(column_one) as min,MAX(column_one) as highest FROM users;
+$results = $queryBuilder->min("column_one")->max("column_one", "highest")->select();
+
+// SELECT GROUP_CONCAT(DISTINCT status) as statuses FROM users;
+$results = $queryBuilder->aggregate("GROUP_CONCAT", "DISTINCT status", "statuses")->select();
+```
+
+The methods also support `sum()` and `avg()`. Use `limit(1)->select()` to receive a single row instead of a collection.
 
 #### `join`
 
@@ -462,21 +476,6 @@ $count = $queryBuilder->count("email");
 $count = $queryBuilder->count("DISTINCT status");
 // $count = 2;
 ```
-
-#### min, max, sum, avg
-
-These aggregate actions accept a column name or SQL expression and return the value from the database, or `null` when the aggregate is NULL. The value's type depends on the database driver. Like `count`, they retain the table, joins and where clauses, but replace selected columns, ordering and pagination.
-
-```php
-// SELECT MIN(column_one) as min FROM users LIMIT 1;
-$min = $queryBuilder->min("column_one");
-
-$max = $queryBuilder->max("column_one");
-$sum = $queryBuilder->sum("column_one");
-$average = $queryBuilder->avg("column_one");
-```
-
-For multiple aggregates in one query, use `column()` with SQL expressions and `select()` instead.
 
 #### insert
 

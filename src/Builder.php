@@ -25,6 +25,7 @@ use Traversable;
 class Builder implements WhereableInterface, ParamableInterface {
 
     use ParamableTrait;
+    use AggregateTrait;
 
     /** @var class-string<CollectionInterface> */
     protected static string $collectionClass = Collection::class;
@@ -243,36 +244,16 @@ class Builder implements WhereableInterface, ParamableInterface {
     }
 
     public function count(string $column = "*"): int {
-        return (int)$this->aggregate("count", $column);
-    }
-
-    public function min(string $column): mixed {
-        return $this->aggregate("min", $column);
-    }
-
-    public function max(string $column): mixed {
-        return $this->aggregate("max", $column);
-    }
-
-    public function sum(string $column): mixed {
-        return $this->aggregate("sum", $column);
-    }
-
-    public function avg(string $column): mixed {
-        return $this->aggregate("avg", $column);
-    }
-
-    protected function aggregate(string $function, string $column): mixed {
         // Clear/reset
         $this->columns = [];
         $this->orderBy->clear();
 
-        $this->column(strtoupper($function) . "($column)", $function);
+        $this->column("COUNT($column)", "count");
         $this->limit(1, 1);
 
         $row = $this->database->selectFirst($this->getSelectQuery(), $this->params);
 
-        return $row[$function] ?? null;
+        return (int)$row["count"];
     }
 
     /**
