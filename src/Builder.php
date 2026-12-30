@@ -248,7 +248,7 @@ class Builder implements WhereableInterface, ParamableInterface {
         $this->columns = [];
         $this->orderBy->clear();
 
-        $this->column("COUNT($column)", "count");
+        $this->aggregate("count", $column, "count");
         $this->limit(1, 1);
 
         $row = $this->database->selectFirst($this->getSelectQuery(), $this->params);
