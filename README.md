@@ -66,6 +66,20 @@ To select a particular column. Call this method multiple times to select multipl
 column(string $column, string|null $alias): static
 ```
 
+#### `aggregate`, `min`, `max`, `sum`, `avg`
+
+These fluent methods add aggregate expressions to the selected columns. The default alias is the lowercase function name; pass an alias to override it. Use `aggregate()` for other SQL aggregate functions. Function names, columns and aliases are SQL expressions, not bound values, so do not pass untrusted input.
+
+```php
+// SELECT MIN(column_one) as min,MAX(column_one) as highest FROM users;
+$results = $queryBuilder->min("column_one")->max("column_one", "highest")->select();
+
+// SELECT GROUP_CONCAT(DISTINCT status) as statuses FROM users;
+$results = $queryBuilder->aggregate("GROUP_CONCAT", "DISTINCT status", "statuses")->select();
+```
+
+The methods also support `sum()` and `avg()`. Use `limit(1)->select()` to receive a single row instead of a collection.
+
 #### `join`
 
 ```php
